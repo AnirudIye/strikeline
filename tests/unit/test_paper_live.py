@@ -871,3 +871,26 @@ def test_a_break_the_live_clock_has_passed_is_logged_but_not_bought(
     assert order["contracts"] == 0 and order["blocked"].startswith("feed behind")
     (checkpoint,) = live.read_lines(tmp_path / "out" / live.CHECKPOINTS)
     assert checkpoint["clock"] == over
+
+
+def test_with_execute_the_rules_buys_go_out_and_the_pots_count_what_filled(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from fightprob.paper.execute import Executor
+
+    sent: list[tuple[str, str, int, float]] = []
+
+    class Half:  # fills half of every order at its limit, without fees
+        def place(self, ticker: str, side: str, count: int, price: float, *,
+                  reduce_only: bool = False) -> dict[str, Any]:  # fmt: skip
+            sent.append((ticker, side, count, price))
+            return {"fill_count": str(count // 2), "average_fill_price": str(price)}
+
+    trader = _winner_trader(tmp_path, monkeypatch, {1: 0.62})
+    trader.execute = Executor(Half(), trader.out, 2000.0, log=lambda _: None)
+    trader.step(FIRST_BREAK)
+    assert ("A", "bid", 1000, 0.5) in sent  # the winner rule's buy of red at 0.50
+    bought = [o for o in live.read_lines(trader.out / live.ORDERS) if o["contracts"] > 0]
+    assert bought and all(o["contracts"] * 2 == o["paper"]["contracts"] // 1 for o in bought)
+    assert trader.held_e2 == {"A": 500 * 100}
+    assert trader.winner_spent == pytest.approx(250.0)

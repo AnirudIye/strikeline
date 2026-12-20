@@ -603,6 +603,8 @@ class Trader:
     inround: Any = None
     # The winner rule's own pot for the card, apart from `budget`; when set, the rule is on.
     winner_budget: float | None = None
+    # Sends the buys as real orders and returns them as filled (`paper.execute.Executor`).
+    execute: Callable[[list[Json]], list[Json]] | None = None
     knocked: set[tuple[str, str]] = field(default_factory=set)
     settled: dict[tuple[str, int], set[int]] = field(default_factory=dict)
     priors: dict[str, float | None] = field(default_factory=dict)
@@ -946,6 +948,8 @@ class Trader:
             budget=left,
             blocked=blocked,
         )
+        if self.execute is not None:
+            orders = self.execute(orders)
         self._spend(fight["fight_id"], orders)
         stamped = [{**order, "acted_ts": now, "bell_ts": bell} for order in orders]
         self._write(ORDERS, stamped)
@@ -995,6 +999,8 @@ class Trader:
             win, number, [contract(fighter, "yes") for fighter in tickers], books, gap=self.gap,
             floor=self.floor, cap=self.cap, budget=self.winner_allowance(fight_id), blocked=blocked,
         )  # fmt: skip
+        if self.execute is not None:
+            orders = self.execute(orders)
         for order in orders:
             self._hold(order)
         self._write(ORDERS, [{**order, **stamp} for order in orders])
