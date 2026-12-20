@@ -368,12 +368,13 @@ class Fill:
     contracts: float
     paid: float
     fee: float
+    worst: float = 0.0  # the dearest price taken: a real order's limit
 
 
 def take(ladder: list[Level], limit: float, cap: float, most_e2: int | None = None) -> Fill:
     """Buy the asks at no more than `limit`, cheapest first, until `cap` dollars are spent (or
     `most_e2` hundredths of a contract are bought); the taker fee is charged on each level."""
-    contracts = paid = fee = 0.0
+    contracts = paid = fee = worst = 0.0
     for level in ladder:
         price = level.price_e4 / PRICE_SCALE
         if price > limit + 1e-9 or paid >= cap:
@@ -387,7 +388,8 @@ def take(ladder: list[Level], limit: float, cap: float, most_e2: int | None = No
         contracts += count_e2 / COUNT_SCALE
         paid += price * count_e2 / COUNT_SCALE
         fee += quadratic_fee_e4(TAKER_RATE_E4, level.price_e4, count_e2) / PRICE_SCALE
-    return Fill(contracts, paid, fee)
+        worst = price
+    return Fill(contracts, paid, fee, worst)
 
 
 def model_for(contract: Json, chance: Json) -> float | None:
@@ -448,6 +450,7 @@ def decide(
                 "contracts": fill.contracts,
                 "paid": fill.paid,
                 "fee": fill.fee,
+                "worst_price": fill.worst if fill.contracts > 0 else None,
                 "budget_left": before,
                 **({"blocked": blocked} if blocked else {}),
                 **({"skipped": "below floor"} if cheap else {}),
