@@ -21,11 +21,13 @@ from fightprob.eval import method as mv
 from fightprob.eval import rounds as rnd
 from fightprob.feed.watch import candidate_ids, card_starts, feed_client, fetch, find_event
 from fightprob.markets.kalshi import KalshiPublic
+from fightprob.markets.kalshi_trade import KalshiTrade
 from fightprob.markets.tape import load_markets, load_trades, markets_frame, trades_frame
 from fightprob.models.inround import FIT_FROM, InRound, fitted, moments
 from fightprob.models.logistic import EvidenceModel
 from fightprob.models.winner import WinnerModels, fit_models
 from fightprob.paper import replay
+from fightprob.paper.execute import STOP, Executor
 from fightprob.paper.live import (
     CAP,
     CHECKPOINTS,
@@ -283,8 +285,33 @@ def _check(args: argparse.Namespace) -> int:
     return 0
 
 
+def _placer(args: argparse.Namespace) -> tuple[KalshiTrade | None, float]:
+    """With --execute, the signed Kalshi client and the most the card may spend for real,
+    after checking the account's balance and, for real money, the owner typing that amount."""
+    if not args.execute:
+        if args.real:
+            raise SystemExit("--real needs --execute")
+        print(PAPER_ONLY)
+        return None, 0.0
+    if len(args.models) > 1 or args.vision_looks is not None:
+        raise SystemExit("--execute trades one model: pass --models current, no --vision-looks")
+    most = args.max_spend or args.budget + (args.winner_budget if args.winner else 0.0)
+    placer = KalshiTrade.from_env(real=args.real)
+    balance = placer.balance()
+    where = "REAL MONEY on Kalshi" if args.real else "Kalshi's demo exchange (mock funds)"
+    print(f"orders go to {where} ({placer.base_url}); balance ${balance:,.2f}; the card may "
+          f"spend at most ${most:,.2f} of it")  # fmt: skip
+    if balance < most:
+        raise SystemExit(f"the balance is under the card's ${most:,.2f}: lower --max-spend")
+    if args.real:
+        typed = input(f"type {most:.2f} to trade real money, anything else stops: ").strip()
+        if typed != f"{most:.2f}":
+            raise SystemExit("not confirmed: no orders placed")
+    return placer, most
+
+
 def _live(args: argparse.Namespace) -> int:
-    print(PAPER_ONLY)
+    placer, most = _placer(args)
     folder = args.recording
     waited = 0
     while folder is None or not (folder / "event.json").exists():
@@ -356,12 +383,17 @@ def _live(args: argparse.Namespace) -> int:
                 "gap": args.gap, "floor": args.floor, "cap": args.cap, "budget": args.budget,
                 "reserve_main": args.reserve_main, "fit_before": str(before),
                 "started": datetime.now(UTC).isoformat(), **noted,
-                **({"winner_budget": args.winner_budget} if args.winner else {})}  # fmt: skip
+                **({"winner_budget": args.winner_budget} if args.winner else {}),
+                **({"execute": "real" if args.real else "demo", "max_spend": most}
+                   if placer else {})}  # fmt: skip
         (out / "meta.json").write_text(json.dumps(meta, indent=1))
         links.write_csv(out / "links.csv")
         offered.write_csv(out / "contracts.csv")
         many = len(args.models) > 1 or args.vision_looks is not None
         print(f"{name} (fitted on fights before {before}): paper buys into {out}")
+        execute = None if placer is None else Executor(placer, out, most, tagged(""))
+        if execute is not None:
+            print(f"to stop new orders at once: touch {out / STOP}")
         return Trader(
             Recording(folder), fights, links, offered, models, sources, out,
             gap=args.gap, floor=args.floor, cap=args.cap, budget=args.budget,
@@ -369,6 +401,7 @@ def _live(args: argparse.Namespace) -> int:
             vision=vision, log=tagged(f"[{name}] " if many else ""),
             settle_offsets=(10, 20, 45, 60, 90),
             winner_budget=args.winner_budget if args.winner else None,
+            execute=execute,
         )  # fmt: skip
 
     for name in args.models:
@@ -401,6 +434,8 @@ def _live(args: argparse.Namespace) -> int:
     finally:
         client.close()
         kalshi.close()
+        if placer is not None:
+            placer.close()
     for trader in traders:
         print(f"after the card: uv run fightprob paper settle --folder {trader.out}")
     return 0
@@ -672,6 +707,19 @@ def add_commands(groups: Any) -> None:
         "--marks", type=Path, help="the owner's stream marks (`feed mark`), for the stream delay"
     )
     _winner_arguments(live)
+    live.add_argument(
+        "--execute",
+        action="store_true",
+        help="send each buy to Kalshi as an immediate-or-cancel order, on the demo exchange "
+        "unless --real; the key comes from $KALSHI_KEY_ID and $KALSHI_KEY_FILE",
+    )
+    live.add_argument("--real", action="store_true", help="with --execute: real money")
+    live.add_argument(
+        "--max-spend",
+        type=float,
+        help="with --execute: the most the card's real orders may cost, fees included "
+        "(default: --budget plus --winner-budget)",
+    )
     live.set_defaults(func=_live)
 
     rehearse = commands.add_parser(
