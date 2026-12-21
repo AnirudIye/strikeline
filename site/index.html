@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>fightprob: a live UFC model, scored round by round</title>
+<meta name="description" content="A live UFC model that predicts who wins after every round and paper-trades Kalshi while the fight is on.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#0c0b0c">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+
+<header class="hero">
+  <canvas class="halftone rise bloom" data-hold="0.34" aria-hidden="true"></canvas>
+  <div class="hero-bar">
+    <span class="mono">--fightprob</span>
+    <span class="pill">paper only</span>
+  </div>
+  <div class="hero-main">
+    <h1 class="wordmark">fightprob</h1>
+    <p class="lede">A live UFC model that predicts who wins after every round, and paper-trades the prediction markets while the fight is still on.</p>
+  </div>
+  <dl class="spec">
+    <div><dt>reads</dt><dd>UFC’s live statistics feed</dd></div>
+    <div><dt>decides</dt><dd>30 s after each bell</dd></div>
+    <div><dt>trades</dt><dd>Kalshi, on paper</dd></div>
+  </dl>
+</header>
+
+<main>
+
+<section class="verdict" aria-labelledby="verdict-h">
+  <p class="token" aria-hidden="true"><span>01</span>--scorecard</p>
+    <h2 id="verdict-h" class="card-title">Who picked the winner more often</h2>
+  <table class="card">
+    <caption class="sr-only">Share of round breaks where each picked the eventual winner, and log-loss, 58 fights from 17 October to 21 November 2026</caption>
+    <thead>
+      <tr><th scope="col" class="corner"><span class="sr-only">Measure</span></th><th scope="col">Model</th><th scope="col">Kalshi</th><th scope="col">Polymarket</th></tr>
+    </thead>
+    <tbody>
+      <tr class="big">
+        <th scope="row">Picked the winner</th>
+        <td class="won"><span class="fig">76.4<small>%</small></span><svg class="circle" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M34 20 C86 3 172 8 189 41 C203 71 152 96 94 94 C38 92 6 73 11 49 C15 29 42 15 76 11"/></svg><span class="sr-only">, the highest</span></td>
+        <td><span class="fig">68.2<small>%</small></span></td>
+        <td><span class="fig">68.2<small>%</small></span></td>
+      </tr>
+      <tr>
+        <th scope="row">Log-loss <span class="hint">lower is better</span></th>
+        <td class="strong">0.458</td>
+        <td>0.508</td>
+        <td>0.511</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="card-note">The 58 newest fights, 17 October to 21 November 2026: 110 round breaks, each scored against the market’s price at the same moment. The model’s 95% interval is 66.4% to 85.7%. Log-loss rewards being confident and right, and punishes being confident and wrong. <span class="quiet">Across all 260 fights since April, the model picked 74.0%, Kalshi 77.5% and Polymarket 77.1%.</span></p>
+  <p class="actions">
+    <a class="button" href="https://github.com/AnirudIye/fightprob">Read the code on GitHub <span class="arrow" aria-hidden="true">↗</span></a>
+    <a class="link" href="https://github.com/AnirudIye/fightprob#readme">The full write-up</a>
+  </p>
+</section>
+
+<section class="replay" aria-labelledby="replay-h">
+  <div class="section-head">
+    <p class="token" aria-hidden="true"><span>02</span>--replay</p>
+    <h2 id="replay-h">One fight, round by round</h2>
+    <p>UFC 335, 12 December 2026. Malcolm Wellmaker against John Yannis, three rounds. The trader ran unattended and posted each number about 30 seconds after the bell.</p>
+  </div>
+
+  <div class="bout" data-step="3">
+    <div class="bout-rows">
+      <div class="row" data-row="1">
+        <p class="row-label">After round 1</p>
+        <p class="row-stats">Even round. Significant strikes 14 to 19 for Yannis, no knockdowns.</p>
+        <div class="gauge" role="img" aria-label="Model gives Yannis 44 percent; Kalshi sells Yannis at 13 cents">
+          <span class="gap" style="--a:13;--b:44"></span>
+          <span class="mark market" style="--x:13"><b>13¢</b><i>Kalshi</i></span>
+          <span class="mark model" style="--x:44"><b>44%</b><i>Model</i></span>
+        </div>
+        <p class="row-call">Kalshi sold Yannis at 13¢. The model said 44%. The trader bought.</p>
+      </div>
+      <div class="row" data-row="2">
+        <p class="row-label">After round 2</p>
+        <p class="row-stats">Yannis scores two knockdowns and a takedown. Strikes 45 to 29.</p>
+        <div class="gauge" role="img" aria-label="Model gives Yannis 77 percent; Kalshi sells Yannis at 29 cents">
+          <span class="gap" style="--a:29;--b:77"></span>
+          <span class="mark market" style="--x:29"><b>29¢</b><i>Kalshi</i></span>
+          <span class="mark model" style="--x:77"><b>77%</b><i>Model</i></span>
+        </div>
+        <p class="row-call">The market moved to 29¢. The model moved to 77%, and called a decision.</p>
+      </div>
+      <div class="row result" data-row="3">
+        <p class="row-label">Result</p>
+        <p class="row-verdict"><span class="winner">John Yannis<svg class="circle" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M34 20 C86 3 172 8 189 41 C203 71 152 96 94 94 C38 92 6 73 11 49 C15 29 42 15 76 11"/></svg></span> wins by decision.</p>
+        <p class="row-call">Five paper buys on this fight returned <strong>+$75.35 on $25</strong>, after fees.</p>
+      </div>
+    </div>
+    <div class="bout-controls">
+      <p class="counter" aria-live="polite"><b>3</b><span>/3</span></p>
+      <button type="button" class="replay-btn" aria-describedby="replay-h">Replay the fight</button>
+    </div>
+  </div>
+</section>
+
+<section class="how" aria-labelledby="how-h">
+  <div class="section-head">
+    <p class="token" aria-hidden="true"><span>03</span>--pipeline</p>
+    <h2 id="how-h">From the bell to a paper order in about 30 seconds</h2>
+  </div>
+  <ol class="chain">
+    <li><h3>Live feed</h3><p>UFC’s round statistics: strikes, takedowns, control time and knockdowns, read as they post.</p></li>
+    <li><h3>The model</h3><p>Simulates the remaining rounds and the judges’ cards, then stacks that with a boosted classifier and an evidence model.</p></li>
+    <li><h3>A probability</h3><p>Each fighter’s chance of winning, plus how it ends and how many rounds it lasts.</p></li>
+    <li><h3>Paper trader</h3><p>Compares that chance with Kalshi’s live order book and logs every buy it would make.</p></li>
+  </ol>
+  <ul class="facts">
+    <li><strong>Every round break</strong>, about 30 seconds after the bell.</li>
+    <li><strong>One laptop</strong>, zero running cost, cards run unattended.</li>
+    <li><strong>Paper only</strong>: nothing in the code places a real order.</li>
+  </ul>
+</section>
+
+<section class="results" aria-labelledby="results-h">
+  <div class="section-head">
+    <p class="token" aria-hidden="true"><span>04</span>--results</p>
+    <h2 id="results-h">Results</h2>
+  </div>
+
+
+  <div class="ledger">
+    <h3>Paper replays, $100 a card</h3>
+    <p class="ledger-note">Every Kalshi UFC card since May 2025, replayed from the recorded feed and order books at $5 a buy.</p>
+    <table>
+      <thead><tr><th scope="col">Rule</th><th scope="col">Cards</th><th scope="col">Profit</th><th scope="col">Return <span class="hint">95% interval</span></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Method and distance props</th><td>41</td><td class="money">+$969 <span>on $3,167</span></td><td><strong>+30.6%</strong> <span class="ci">+10.8% to +50.3%</span></td></tr>
+        <tr><th scope="row">Fight winner, buys and sells</th><td>74</td><td class="money">+$609 <span>on $1,969</span></td><td><strong>+30.9%</strong> <span class="ci">−7.0% to +93.1%</span></td></tr>
+      </tbody>
+    </table>
+    <figure class="range" aria-label="Return with 95% interval on a scale from minus 20 to plus 100 percent">
+      <div class="range-row" style="--lo:10.8;--hi:50.3;--est:30.6">
+        <span class="range-name">Props</span>
+        <span class="range-track"><span class="range-ci"></span><span class="range-est"><b>+30.6%</b></span></span>
+      </div>
+      <div class="range-row" style="--lo:-7;--hi:93.1;--est:30.9">
+        <span class="range-name">Winner</span>
+        <span class="range-track"><span class="range-ci"></span><span class="range-est"><b>+30.9%</b></span></span>
+      </div>
+      <figcaption class="range-axis" aria-hidden="true"><span style="--v:-20">−20%</span><span style="--v:0">0</span><span style="--v:50">+50%</span><span style="--v:100">+100%</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="live">
+    <canvas class="halftone" data-hold="0.7" data-end="0.66" aria-hidden="true"></canvas>
+    <h3>Live paper card, 12 December 2026</h3>
+    <p class="live-fig"><strong>+$28.64</strong> on $145.66 paid, <strong>+19%</strong> after fees</p>
+    <p>UFC 335, 14 fights, traded live on paper and run unattended. The trader ran with its 5¢ price floor and an independent live clock that holds buys if UFC’s feed falls a round behind. The feed kept time that night, so the clock never had to step in.</p>
+  </div>
+</section>
+
+<section class="tested" aria-labelledby="tested-h">
+  <div class="section-head">
+    <p class="token" aria-hidden="true"><span>05</span>--testing</p>
+    <h2 id="tested-h">How it was tested</h2>
+    <p>Every change had to win on fights it had never seen, under a rule written down before the results were read.</p>
+  </div>
+  <div class="tests">
+    <article class="test lead">
+      <h3>A 16-model knockout</h3>
+      <p class="test-fig">−0.054 <span>log-loss on the first forward test</span></p>
+      <p>Sixteen candidate models competed on a sealed window. The winner then improved on the model before it on 69 round breaks it had never seen, with a 95% interval of −0.098 to −0.017.</p>
+    </article>
+    <article class="test">
+      <h3>Rules fixed before results</h3>
+      <p>Each test’s pass rule was written and fingerprinted before any result was read, so no rule could be moved after the fact.</p>
+    </article>
+    <article class="test">
+      <h3>A weekly scorecard</h3>
+      <p>The model is checked against its predecessor every week with an interval that stays valid however often it is read.</p>
+    </article>
+  </div>
+</section>
+
+<section class="learned" aria-labelledby="learned-h">
+  <div class="section-head">
+    <p class="token" aria-hidden="true"><span>06</span>--lessons</p>
+    <h2 id="learned-h">What took the longest to get right</h2>
+    <p>The current model came out of a lot of ideas that didn’t make it. The hardest parts follow.</p>
+  </div>
+  <dl class="notes">
+    <div>
+      <dt>The first model trailed the markets</dt>
+      <dd>From April to October, the model before the knockout picked the winner at 72.8% of round breaks, against 80.2% for Kalshi. Closing that gap is why the 16-model knockout exists.</dd>
+    </div>
+    <div>
+      <dt>Improving on the winner</dt>
+      <dd>A 32-entrant arena of further ideas produced no change that cleared its pre-set bar. 260 fights can only detect large improvements, so the model was left as it was rather than tuned to noise.</dd>
+    </div>
+    <div>
+      <dt>Trading ideas that didn’t hold up</dt>
+      <dd>Buying after a knockdown, riding submission momentum and cross-venue arbitrage all lost on paper. The market usually prices a stoppage before the feed posts it, so speed alone isn’t an edge.</dd>
+    </div>
+    <div>
+      <dt>Reading the broadcast</dt>
+      <dd>A clock reader and pose tracker for fight video work, but the round signals they produced didn’t sharpen the forecast. The video work now lives on as a knockdown detector.</dd>
+    </div>
+    <div>
+      <dt>A feed that runs late</dt>
+      <dd>On one card UFC’s feed posted results 8 to 10 minutes late. The fix was a second, independent clock from Kalshi’s live data, which holds the trader back whenever the feed falls a round behind.</dd>
+    </div>
+    <div>
+      <dt>Cheap long shots</dt>
+      <dd>Contracts priced at a cent or two rarely paid. The trader now skips anything under 5¢.</dd>
+    </div>
+  </dl>
+</section>
+
+<section class="stack" aria-labelledby="stack-h">
+  <div class="section-head">
+    <p class="token" aria-hidden="true"><span>07</span>--stack</p>
+    <h2 id="stack-h">What it’s built with</h2>
+  </div>
+  <ul class="stack-list">
+    <li><strong>474 unit tests</strong>, strict typing with mypy and lint checks, all run before every commit.</li>
+    <li><strong>Python 3.12</strong> with polars, scikit-learn and onnxruntime.</li>
+    <li><strong>A video knockdown detector</strong>: a frozen image model and a small probe that found 74% of knockdowns in fights it never saw.</li>
+    <li><strong>An in-round model</strong> that, right after a knockdown, is level with Kalshi and beats waiting for the round break by 0.165 in log-loss.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="foot">
+  <canvas class="halftone reverse" data-hold="0.18" aria-hidden="true"></canvas>
+  <p>Paper trading only. Not betting advice.</p>
+  <p><a href="https://github.com/AnirudIye/fightprob">github.com/AnirudIye/fightprob</a></p>
+  <p>Figures as of December 2026.</p>
+</footer>
+
+<script>
+(() => {
+  // Red horizon: five stops, screened as halftone at 14 px and 45 degrees.
+  const STOPS = [[0, [12, 11, 12]], [0.25, [122, 38, 33]], [0.5, [215, 88, 94]], [0.75, [238, 176, 189]], [1, [194, 198, 205]]];
+  const sample = t => {
+    t = Math.min(1, Math.max(0, t));
+    for (let i = 1; i < STOPS.length; i++) {
+      const [t1, c1] = STOPS[i], [t0, c0] = STOPS[i - 1];
+      if (t <= t1) { const k = (t - t0) / (t1 - t0); return c0.map((v, j) => Math.round(v + (c1[j] - v) * k)); }
+    }
+    return STOPS[STOPS.length - 1][1];
+  };
+  const rgb = c => `rgb(${c[0]} ${c[1]} ${c[2]})`;
+  const SCREEN = 14, ANGLE = Math.PI / 4;
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const state = new WeakMap();
+
+  function draw(canvas) {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    const st = state.get(canvas) || {};
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = Math.round(w * dpr), H = Math.round(h * dpr);
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    const g = canvas.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const flip = canvas.classList.contains('reverse');
+    const hold = st.hold ?? parseFloat(canvas.dataset.hold || '0');
+    const end = parseFloat(canvas.dataset.end || '1');
+    const at = y => end * Math.max(0, ((flip ? 1 - y / h : y / h) - hold) / (1 - hold));
+    // The ground lags the dots a little, so every dot reads lighter than what it sits on; both meet the last stop at the edge.
+    for (let y = 0; y < h; y += 2) {
+      const t = at(y);
+      g.fillStyle = rgb(sample(t - 0.07 * (1 - t ** 3)));
+      g.fillRect(0, y, w, 2);
+    }
+    const p = st.pointer, R = 130;
+    const cos = Math.cos(ANGLE), sin = Math.sin(ANGLE), reach = Math.hypot(w, h);
+    for (let u = -reach; u < reach; u += SCREEN) {
+      for (let v = -reach; v < reach; v += SCREEN) {
+        const x = u * cos - v * sin + w / 2, y = u * sin + v * cos + h / 2;
+        if (x < -SCREEN || x > w + SCREEN || y < -SCREEN || y > h + SCREEN) continue;
+        const t = at(y);
+        let r = SCREEN * 0.47 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), 1.1);
+        let c = t + 0.05 * (1 - t);
+        if (p) {
+          // Under the pointer the dots swell and warm, so the red shows through the black.
+          const k = Math.exp(-(((x - p.x) ** 2 + (y - p.y) ** 2) / (R * R)));
+          if (k > 0.01) { r = Math.min(SCREEN * 0.6, Math.max(r * (1 + 0.5 * k), SCREEN * 0.34 * k)); c += 0.32 * k * (1 - t); }
+        }
+        if (r < 0.35) continue;
+        g.fillStyle = rgb(sample(c));
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+    }
+  }
+  const canvases = [...document.querySelectorAll('canvas.halftone')];
+  const all = () => canvases.forEach(draw);
+  all();
+  if (document.fonts) document.fonts.ready.then(all);
+  let pend;
+  new ResizeObserver(() => { cancelAnimationFrame(pend); pend = requestAnimationFrame(all); }).observe(document.body);
+
+  if (!still.matches) {
+    // The horizon rises once on load.
+    document.querySelectorAll('canvas.rise').forEach(c => {
+      const to = parseFloat(c.dataset.hold || '0'), from = to + 0.3, t0 = performance.now(), dur = 1600;
+      const st = state.get(c) || {}; state.set(c, st);
+      const tick = now => {
+        const k = Math.min(1, (now - t0) / dur), e = 1 - (1 - k) ** 4;
+        st.hold = from + (to - from) * e; draw(c);
+        if (k < 1) requestAnimationFrame(tick); else { delete st.hold; }
+      };
+      requestAnimationFrame(tick);
+    });
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      document.querySelectorAll('canvas.bloom').forEach(c => {
+        const host = c.parentElement, st = state.get(c) || {}; state.set(c, st);
+        let f;
+        const go = () => { cancelAnimationFrame(f); f = requestAnimationFrame(() => draw(c)); };
+        host.addEventListener('pointermove', e => { const b = c.getBoundingClientRect(); st.pointer = { x: e.clientX - b.left, y: e.clientY - b.top }; go(); });
+        host.addEventListener('pointerleave', () => { st.pointer = null; go(); });
+      });
+    }
+  }
+  const won = document.querySelector('.won');
+  if (won && !still.matches) {
+    won.classList.add('pending');
+    requestAnimationFrame(() => requestAnimationFrame(() => won.classList.remove('pending')));
+  }
+  const bout = document.querySelector('.bout');
+  const btn = document.querySelector('.replay-btn');
+  const count = document.querySelector('.counter b');
+  if (!bout || !btn) return;
+  const step = n => { bout.dataset.step = String(n); if (count) count.textContent = String(n); };
+  let timers = [];
+  btn.addEventListener('click', () => {
+    timers.forEach(clearTimeout);
+    if (still.matches) { step(3); return; }
+    step(0);
+    bout.classList.add('playing');
+    void bout.offsetWidth;
+    [1, 2, 3].forEach((n, i) => timers.push(setTimeout(() => step(n), 250 + i * 1100)));
+  });
+})();
+</script>
+</body>
+</html>
