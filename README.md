@@ -1,4 +1,4 @@
-# fightprob
+# strikeline
 
 Real-time event-probability estimation for MMA fights, from round statistics and
 single-camera broadcast video, evaluated against exchange prices.
@@ -12,6 +12,8 @@ paper by default; real orders need `paper live --execute --real`, behind a spend
 stop file.
 
 Project page: https://anirudiye.github.io/strikeline/
+
+The Python package and its command are still named `fightprob`, as in `uv run fightprob ...`.
 
 ## Status
 
