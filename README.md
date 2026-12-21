@@ -9,6 +9,8 @@ pre-fight market favourite, the stat-sheet leader, and the live Kalshi price.
 
 This is a research project. It places no orders and holds no real money.
 
+Project page: https://anirudiye.github.io/fightprob/
+
 ## Status
 
 On the 58 newest fights (17 October to 21 November 2026, 110 round breaks) the model picked the
