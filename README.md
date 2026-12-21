@@ -7,7 +7,9 @@ The model predicts the winner while a fight is still in progress. It is scored a
 checkpoints (the end of each round, and every 30 seconds where video exists) against the
 pre-fight market favourite, the stat-sheet leader, and the live Kalshi price.
 
-This is a research project. It places no orders and holds no real money.
+This is a research project, and every result here is from paper trading. The trader runs on
+paper by default; real orders need `paper live --execute --real`, behind a spending cap and a
+stop file.
 
 Project page: https://anirudiye.github.io/fightprob/
 
