@@ -11,7 +11,7 @@ This is a research project, and every result here is from paper trading. The tra
 paper by default; real orders need `paper live --execute --real`, behind a spending cap and a
 stop file.
 
-Project page: https://anirudiye.github.io/fightprob/
+Project page: https://anirudiye.github.io/strikeline/
 
 ## Status
 
